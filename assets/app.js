@@ -407,7 +407,7 @@
         <ul class="end-nums">${D.end.nums.map((n, i) => `<li style="--i:${i}"><b>${esc(n[1])}</b><span>${esc(n[0])}</span></li>`).join('')}</ul>
         <p class="end-note">${esc(D.end.note)}</p>
         <div class="end-btns"><button type="button" class="again">${ICO.again}다시 보기</button><a class="tohome" href="../">처음 화면</a></div>
-        <p class="credit">서강대학교 캡스톤디자인 · OptiCore · 화면의 고객 · 품번 · 문서는 가상 데이터</p>
+        <p class="credit"><b>서강대학교 캡스톤디자인 · OptiCore</b><span>화면의 고객 · 품번 · 문서는 가상 데이터</span></p>
       </div>`,
     setup(node, api) { $('.again', node).addEventListener('click', () => api.restart()); },
     steps: [{ t: null }]
@@ -466,7 +466,7 @@
       </div>`;
     const bot = $('.msg.bot', log), ansT = $('.ans-t', bot);
     const plain = q.a.replace(/\s*\[\d+\]/g, '');
-    const words = plain.split(/(?<=\s)/);
+    const words = plain.match(/\S+\s*/g) || [plain];
     const chunks = [];
     for (let i = 0; i < words.length; i += 2) chunks.push(words.slice(i, i + 2).join(''));
     const bottom = () => { log.scrollTop = log.scrollHeight; };
@@ -543,6 +543,7 @@
         <span class="count" aria-hidden="true"></span>
         <span class="foot">가상 데이터 · 서강대학교 캡스톤디자인 · OptiCore</span>
       </footer>
+      <div class="stoast" aria-hidden="true"><b></b><span></span></div>
       <svg class="dim" aria-hidden="true"><path fill-rule="evenodd"/></svg>
       <div class="rings" aria-hidden="true"></div>
       <div class="bubble" role="status"><i class="arr"></i><div class="bb-k"></div><div class="bb-h"></div><p class="bb-t"></p></div>
@@ -554,9 +555,22 @@
   const dim = $('.dim', app), dimPath = $('path', dim), rings = $('.rings', app), bubble = $('.bubble', app);
   const btnNext = $('.next', app), btnPrev = $('.prev', app), btnFirst = $('.first', app);
   const userChip = $('#user', app);
+  const stoast = $('.stoast', app);
+  function toast(si) {
+    const sc = SCENES[si];
+    if (sc.stage < 0 || !sc.steps[0].t) return;
+    const st = STAGES[sc.stage];
+    $('b', stoast).textContent = st.k; $('span', stoast).textContent = st.n;
+    const r = stage.getBoundingClientRect();
+    stoast.style.left = (r.left + r.width / 2) + 'px'; stoast.style.top = (r.top + r.height / 2) + 'px';
+    stoast.classList.remove('show'); void stoast.offsetWidth; stoast.classList.add('show');
+  }
 
   let scale = 1;
   function fit() {
+    /* 넓은 화면에서는 위아래 띠도 함께 키운다(PC) */
+    const cs = L === 'pc' ? Math.max(1, Math.min(window.innerWidth / 1366, window.innerHeight / 768, 1.35)) : 1;
+    app.style.setProperty('--cs', cs.toFixed(3));
     const r = stage.getBoundingClientRect();
     const pad = L === 'pc' ? 14 : 2;
     const minH = L === 'pc' ? CAN.h : MH.min;
@@ -814,19 +828,21 @@
     }
     /* 단계가 바뀜 — 서서히 밝아짐 → 장면 바뀜 → 서서히 어두워지며 첫 항목 */
     busy = true;
+    const wasLit = lit;
     spotOff();
     setTimeout(() => {
       cur += 1;
       mount(to.si, 1);
       setUser(userAt(to.si, -1), true);
       chrome();
+      toast(to.si);
       setTimeout(() => {
         play(to.si, 0);
         setUser(userAt(to.si, 0), true);
         spotOn();
         setTimeout(() => { busy = false; pump(); }, ms(440));
       }, ms(640));
-    }, ms(lit ? 330 : 60));
+    }, ms(wasLit ? 340 : 60));
   }
   /* 임의 자리로(이전 · 처음으로 · 주소 #) */
   function jump(n) {
@@ -849,11 +865,12 @@
     };
     if (same) { land(); lit = placeSpot(true); app.classList.toggle('dimmed', lit); return; }
     busy = true;
+    const wasLit = lit;
     spotOff();
     setTimeout(() => {
       land();
       setTimeout(() => { spotOn(); setTimeout(() => { busy = false; pump(); }, ms(440)); }, ms(520));
-    }, ms(lit ? 330 : 60));
+    }, ms(wasLit ? 340 : 60));
   }
   function pump() {
     if (busy) return;
@@ -887,10 +904,13 @@
 
   /* 시작 */
   fit();
+  dim.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
+  dimPath.setAttribute('d', `M0 0H${window.innerWidth}V${window.innerHeight}H0Z`);
   const h0 = Number((location.hash || '').replace('#', ''));
   mount(0, 1);
   chrome();
   if (Number.isInteger(h0) && h0 > 0 && h0 <= LAST) jump(h0);
+  window.addEventListener('hashchange', () => { const n = Number((location.hash || '').replace('#', '')); if (Number.isInteger(n) && n >= 0 && n <= LAST && n !== cur) jump(n); });
   requestAnimationFrame(() => app.classList.add('ready'));
   window.__exp = { next, prev, jump, state: () => ({ cur, want, busy, lit, last: LAST, scene: SCENES[FLAT[cur].si].key, k: FLAT[cur].k }) };
 })();
