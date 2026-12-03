@@ -543,6 +543,7 @@
         <span class="count" aria-hidden="true"></span>
         <span class="foot">가상 데이터 · 서강대학교 캡스톤디자인 · OptiCore</span>
       </footer>
+      <div class="turn">${L === 'm' ? '<span>세로 화면으로 돌려 주세요</span><a href="../pc/">넓은 화면이면 PC 판으로 보기</a>' : '<span>넓은 화면용 판입니다</span><a href="../m/">모바일 판으로 보기</a>'}</div>
       <div class="stoast" aria-hidden="true"><b></b><span></span></div>
       <svg class="dim" aria-hidden="true"><path fill-rule="evenodd"/></svg>
       <div class="rings" aria-hidden="true"></div>
@@ -575,7 +576,7 @@
     const pad = L === 'pc' ? 14 : 2;
     const minH = L === 'pc' ? CAN.h : MH.min;
     let s = Math.min((r.width - pad * 2) / CAN.w, (r.height - pad * 2) / minH);
-    s = Math.max(0.4, Math.min(s, L === 'pc' ? 1.7 : 1.6));
+    s = Math.max(0.2, Math.min(s, L === 'pc' ? 1.7 : 1.6));
     if (L === 'm') {
       CAN.h = Math.round(Math.max(MH.min, Math.min(MH.max, (r.height - pad * 2) / s)));
       canvas.style.height = CAN.h + 'px';
@@ -761,7 +762,7 @@
     const W = window.innerWidth;
     const m = 8;
     bubble.style.width = '';
-    const maxW = L === 'pc' ? Math.round(360 * Math.max(1, Math.min(scale, 1.3))) : Math.min(sb.width - 16, 420);
+    const maxW = L === 'pc' ? Math.min(Math.round(360 * Math.max(1, Math.min(scale, 1.3))), sb.width - 16) : Math.min(sb.width - 16, 420);
     bubble.style.width = maxW + 'px';
     const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
     const top0 = sb.top + m, bot0 = sb.bottom - m;

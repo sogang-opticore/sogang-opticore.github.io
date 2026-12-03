@@ -18,7 +18,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
 
 /* ───────── 틀 ───────── */
-.app { position: fixed; inset: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--bg); }
+.app { position: fixed; left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; background: var(--bg); }
 .top, .bottom { position: relative; z-index: 30; flex: none; background: var(--bg); -webkit-user-select: none; user-select: none; }
 .stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .fit { position: relative; flex: none; }
@@ -872,6 +872,46 @@ mark { background: none; color: inherit; }
 [data-layout="pc"] .tohome { font-size: 15px; }
 [data-layout="pc"] .credit { font-size: 12.5px; line-height: 1.6; }
 [data-layout="pc"] .credit b { font-size: 14px; }
+
+/* PC 판 — 중간 폭(작은 노트북 · 창을 줄였을 때): 주소 글을 접고 진행 칸에 자리를 준다 */
+@media (min-width: 901px) and (max-width: 1260px) {
+  .app[data-layout="pc"] .toprow { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+  .app[data-layout="pc"] .addr { display: none; }
+  .app[data-layout="pc"] .prog { gap: 4px; max-width: none; }
+  .app[data-layout="pc"] .prog li { flex: var(--w, 4) 1 0; font-size: 12px; padding-left: 2px; padding-right: 2px; letter-spacing: -.02em; }
+  .app[data-layout="pc"] .prog li b { margin-right: .25em; }
+  .app[data-layout="pc"] .foot { font-size: 11.5px; }
+}
+
+/* PC 판을 좁은 화면에서 열었을 때 — 깨지지 않게만 */
+@media (max-width: 900px) {
+  .app[data-layout="pc"] .top { padding-left: 8px; padding-right: 8px; }
+  .app[data-layout="pc"] .toprow { grid-template-columns: minmax(0, 1fr); }
+  .app[data-layout="pc"] .brand, .app[data-layout="pc"] .addr, .app[data-layout="pc"] .count, .app[data-layout="pc"] .foot { display: none; }
+  .app[data-layout="pc"] .prog { gap: 3px; }
+  .app[data-layout="pc"] .prog li { flex: var(--w, 4) 1 0; font-size: clamp(9px, 2.6vw, 11px); padding: 5px 0 7px; letter-spacing: -.03em; line-height: 1.2; }
+  .app[data-layout="pc"] .prog li b { display: block; margin: 0; font-size: 12px; }
+  .app[data-layout="pc"] .sl-in { justify-content: flex-start; gap: 8px; }
+  .app[data-layout="pc"] .sl-in b { font-size: 13.5px; }
+  .app[data-layout="pc"] .sl-in span { font-size: 11.5px; line-height: 1.3; }
+  .app[data-layout="pc"] .bottom { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px 10px; }
+  .app[data-layout="pc"] .prev { grid-column: 1; }
+  .app[data-layout="pc"] .next { grid-column: 2; width: auto; }
+  .app[data-layout="pc"] .first { grid-column: 3; }
+  .app[data-layout="pc"] .nav { padding: 0 10px; font-size: 12px; }
+  .app[data-layout="pc"] .bubble { font-size: 14px; }
+}
+
+/* 화면 방향 · 폭이 맞지 않을 때의 안내 */
+.turn { display: none; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .app[data-layout="m"] .turn { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--bg); color: var(--ink); font-size: 17px; font-weight: 700; text-align: center; padding: 20px; }
+  .app[data-layout="m"] .turn a { font-size: 14px; font-weight: 400; color: var(--muted); text-underline-offset: 3px; }
+}
+@media (orientation: portrait) and (max-width: 720px) {
+  .app[data-layout="pc"] .turn { position: fixed; left: 10px; right: 10px; bottom: 96px; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--past); color: #fff; font-size: 13px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+  .app[data-layout="pc"] .turn a { color: #fff; font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+}
 
 /* 바로 세우기(이전 · 건너뛰기) — 연출 없이 끝 상태 */
 .no-anim, .no-anim * { transition: none !important; animation-duration: .001s !important; animation-delay: 0s !important; }
